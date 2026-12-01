@@ -4,9 +4,12 @@ import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
   plugins: [vue()],
+  // The Electron build is loaded with file://, so absolute /assets URLs
+  // would point at the filesystem root instead of web/dist.
+  base: './',
   server: {
     proxy: {
-      '/api': 'http://localhost:8090'
+      '/api': process.env.CSDEMO_DEV_BACKEND || 'http://localhost:8091'
     }
   }
 })

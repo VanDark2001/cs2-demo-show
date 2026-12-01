@@ -13,6 +13,15 @@ const portalLoading = ref(false)
 const error = ref('')
 let loaded = false
 
+if (typeof window !== 'undefined') window.addEventListener('cs2-database-cleared', () => {
+  matches.value = []
+  active.value = null
+  analytics.value = { weapons: [], rounds: [], highlights: [], clutches: [] }
+  allAnalytics.value = {}
+  loaded = true
+  error.value = '数据库已清空，请先上传 Demo。'
+})
+
 async function load(preferredId = null, force = false) {
   // 普通路由切换复用已加载列表；导入完成后通过 force 主动刷新。
   if (loaded && !force) {

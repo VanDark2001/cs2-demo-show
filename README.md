@@ -1,20 +1,22 @@
-# CS2 Demo Show
+# CS2 Demo Cam
 
 [![Build](https://github.com/VanDark2001/cs2-demo-show/actions/workflows/build.yml/badge.svg)](https://github.com/VanDark2001/cs2-demo-show/actions/workflows/build.yml)
 ![Java 17](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F?logo=springboot&logoColor=white)
 ![Vue 3](https://img.shields.io/badge/Vue-3-42B883?logo=vuedotjs&logoColor=white)
-![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 
-CS2 Demo Show 是一个本地 Counter-Strike 2 Demo 数据分析站。它使用 Python 解析
-`.dem` 文件，将正式比赛事件写入 MySQL，再由 Spring Boot MVC 提供 API，最后通过
+CS2 Demo Cam 是一个本地 Counter-Strike 2 Demo 数据分析站。它使用 Go / demoinfocs 统一解析
+`.dem` 文件，将正式比赛事件写入 SQLite，再由 Spring Boot MVC 提供 API，最后通过
 Vue 3 与 ECharts 展示比赛、玩家、地图、武器、高光、残局和阵营表现。
 
 > 项目面向个人本地数据分析，不依赖第三方统计平台。所有正式统计均来自本机
-> MySQL 中已经解析的 Demo 数据。
+> SQLite 中已经解析的 Demo 数据。
 
 ## 功能概览
+
+CS2 Cam 同时提供浏览器开发模式和 Electron 桌面端。桌面端复用同一套 Vue 界面、Spring Boot API 与 SQLite 数据目录，支持便携运行、POV 录制工具路径配置和本地更新检查。打开应用后可从“项目说明”查看数据链路、统计口径与快捷入口。
 
 - **Demo 解析队列**：支持多文件上传、并发解析、重复 Demo 指纹检测及失败清理。
 - **比赛详情**：比分、阵容、K/A/D、ADR、爆头率、Rating、WE、回合时间线。
@@ -24,7 +26,7 @@ Vue 3 与 ECharts 展示比赛、玩家、地图、武器、高光、残局和�
 - **地图分析**：比赛场次、正式回合数以及全局 CT/T 回合胜率。
 - **高光与残局**：独立识别单回合 3 杀以上高光和进入 1vX 后获胜的残局。
 - **头像缓存**：后台并发缓存 Steam 头像；Steam 不可访问时不阻塞网站启动。
-- **自动初始化**：首次启动自动创建 MySQL 数据库、应用账号、权限和全部数据表。
+- **自动初始化**：首次启动自动创建 SQLite 数据文件和全部数据表。
 - **持续集成**：GitHub Actions 自动验证 Maven 后端构建和 Vue 前端构建。
 
 ## 网页内容
@@ -47,12 +49,12 @@ Vue 3 与 ECharts 展示比赛、玩家、地图、武器、高光、残局和�
 
 ```mermaid
 flowchart LR
-    A[CS2 .dem] --> B[Python / demoparser2]
-    B --> C[(MySQL csdemo)]
+    A[CS2 .dem] --> B[Go / demoinfocs]
+    B --> C[(SQLite csdemo.sqlite3)]
     C --> D[Spring Boot MVC API]
     D --> E[Vue 3]
     E --> F[ECharts / 响应式页面]
-    B -.后台缓存.-> G[Steam 头像]
+    D -.后台 Python 工具.-> G[Steam 头像]
 ```
 
 后端保持清晰的分层边界：
@@ -61,14 +63,16 @@ flowchart LR
 HTTP 请求
   → DemoController      路由、参数绑定、错误响应
   → DemoService         统计、缓存、上传、解析任务
-  → DatabaseRepository  MySQL 连接与数据库参数
+  → DatabaseRepository  SQLite 连接与文件路径
 ```
 
-根目录 Python 模块：
+正式 Demo 入口是 `tools/replay_positions/replay_positions.exe -parse -demo 文件路径`，直接向同一份 SQLite 写入事件、阵容、回合、位置、闪光、轨迹及烟火空间数据，不调用 Python Demo 库。使用 `CS2_DATABASE` 指定数据库；可在 `tools/replay_positions` 运行 `go build -o replay_positions.exe .` 构建。
 
-- `demoparser2_mysql.py`：解析 Demo 事件并写入 MySQL。
-- `db_schema.py`：唯一的数据库建库、建表和增量升级定义。
-- `init_mysql.py`：启动前自动初始化数据库、应用账号和表结构。
+保留的 Python 工具：
+
+- `demoparser2_mysql.py`：历史解析入口，仅供旧数据维护和迁移回归；正式上传不再调用。
+- `db_schema.py`：SQLite 连接和共享表结构入口（DDL 在 sqlite_schema.sql）。
+- `init_mysql.py`：启动前自动初始化 SQLite 文件和表结构。
 - `steam_avatar_scraper.py`：并发下载并缓存 Steam 头像。
 
 ## 统计口径
@@ -93,8 +97,9 @@ HTTP 请求
 - Java 17
 - Maven 3.9+
 - Node.js 22+
-- Python 3.12（需要 Windows `py` 启动器）
-- MySQL 8（需要预先安装并启动）
+- Go 1.24+（开发构建；便携端自带编译好的解析器）
+- Python 3.12（头像、POV 录制与维护工具，需要 Windows `py` 启动器）
+- SQLite 由 Go / Python / JDBC 内置，无需额外安装
 
 ## 快速开始
 
@@ -112,16 +117,9 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-至少修改以下两项：
-
-```dotenv
-MYSQL_ADMIN_PASSWORD=你的本机MySQL管理员密码
-MYSQL_PASSWORD=为csdemo应用账号设置的密码
-```
-
-`MYSQL_ADMIN_USER` 和 `MYSQL_ADMIN_PASSWORD` 只在初始化时用于创建数据库、应用账号
-和授权。后端与解析器日常只使用 `MYSQL_USER` 和 `MYSQL_PASSWORD`。真实 `.env`
-已经被 `.gitignore` 排除，请勿提交。
+SQLite 默认保存到 `data/csdemo.sqlite3`，不需要数据库账号或密码。
+可在 `.env` 用 `CS2_DATABASE` 指定绝对文件路径。旧 MySQL 数据迁移见
+[`docs/SQLITE_MIGRATION.md`](docs/SQLITE_MIGRATION.md)，迁移不会修改旧库。
 
 ### 3. 一键启动
 
@@ -129,10 +127,22 @@ MYSQL_PASSWORD=为csdemo应用账号设置的密码
 .\start-demo-show.bat
 ```
 
+### Electron 桌面端
+
+先完成一次前端和后端构建，再从 `electron/` 启动桌面壳：
+
+```powershell
+cd web; npm ci; npm run build
+cd ..\server; mvn -q -DskipTests package
+cd ..\electron; npm ci; npm start
+```
+
+发布便携版使用 `npm run portable`。Electron 端与 Web 端共享 `data/` 下的 SQLite 数据库；`.env`、Demo、录制文件和构建产物不会提交到仓库。
+
 首次运行会依次完成：
 
 1. 创建 Python 3.12 虚拟环境并安装依赖；
-2. 连接 MySQL，创建 `csdemo` 数据库和应用账号；
+2. 创建本地 `data/csdemo.sqlite3`；
 3. 创建或升级全部数据表；
 4. 安装并构建 Vue 前端；
 5. 构建并启动 Spring Boot 后端；
@@ -142,22 +152,16 @@ MYSQL_PASSWORD=为csdemo应用账号设置的密码
 ### 4. 打开服务
 
 - 前端：<http://localhost:5173>
-- 后端：<http://localhost:8090>
-- 数据库健康检查：<http://localhost:8090/api/health/db>
-- Spring Boot 监控：<http://localhost:8090/actuator/health>
+- 后端：<http://localhost:8091>
+- 数据库健康检查：<http://localhost:8091/api/health/db>
+- Spring Boot 监控：<http://localhost:8091/actuator/health>
 
 ## 常用配置
 
 | 变量 | 默认值 | 用途 |
 | --- | --- | --- |
-| `MYSQL_HOST` | `127.0.0.1` | MySQL 地址 |
-| `MYSQL_PORT` | `3306` | MySQL 端口 |
-| `MYSQL_DATABASE` | `csdemo` | 数据库名 |
-| `MYSQL_USER` | `csdemo` | 应用账号 |
-| `MYSQL_PASSWORD` | 空 | 应用账号密码 |
-| `MYSQL_ADMIN_USER` | `root` | 首次初始化管理员账号 |
-| `MYSQL_ADMIN_PASSWORD` | 回退到应用密码 | 首次初始化管理员密码 |
-| `BACKEND_PORT` | `8090` | 后端端口 |
+| `CS2_DATABASE` | `data/csdemo.sqlite3` | SQLite 文件绝对路径 |
+| `BACKEND_PORT` | `8091` | 后端端口 |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | 前端跨域来源 |
 | `UPDATE_STEAM_AVATARS_ON_START` | `true` | 是否在启动后后台刷新头像 |
 | `STEAM_AVATAR_TIMEOUT_SECONDS` | `5` | 单次头像网络请求超时 |
@@ -173,7 +177,7 @@ MYSQL_PASSWORD=为csdemo应用账号设置的密码
 | `GET` | `/api/players/{steamid}/weapons` | 玩家跨场武器统计 |
 | `GET` | `/api/players/{steamid}/stats` | 玩家 CT/T、回合和残局统计 |
 | `GET` | `/api/avatars/{steamid}` | 本地缓存头像 |
-| `GET` | `/api/health/db` | MySQL 连接状态 |
+| `GET` | `/api/health/db` | SQLite 连接状态 |
 | `POST` | `/api/demos` | 上传并解析 `.dem` 文件 |
 
 ## 项目结构
@@ -184,10 +188,10 @@ MYSQL_PASSWORD=为csdemo应用账号设置的密码
 ├─ docs/
 │  ├─ PROJECT_MAP.md                 目录与职责
 │  └─ STATISTICS_RULES.md            正式统计口径
-├─ db_schema.py                      MySQL 初始化与共享表结构
+├─ db_schema.py                      SQLite 初始化与共享表结构
 ├─ init_mysql.py                     首次启动初始化入口
 ├─ match_scoring.py                  常规赛/加时换边和比分修复
-├─ demoparser2_mysql.py              Demo 解析器
+├─ demoparser2_mysql.py              历史 Demo 解析入口（正式上传使用 Go）
 ├─ steam_avatar_scraper.py           头像缓存
 ├─ start-demo-show.bat               Windows 一键启动
 ├─ server/                           Spring Boot MVC 后端
@@ -213,13 +217,11 @@ cd ..
 
 ### 页面提示 `HTTP 500`
 
-先访问 `/api/health/db`。如果出现 `Access denied`，检查 `.env` 中的 MySQL 用户和
-密码，保存后重新运行 `start-demo-show.bat`。
+先访问 `/api/health/db`，检查 SQLite 文件路径和数据目录写入权限。
 
-### 首次启动能否自动安装 MySQL？
+### 首次启动是否需要安装数据库？
 
-不能。启动脚本可以自动建库、建账号、授权和建表，但操作系统上必须已经安装并
-启动 MySQL 8。
+不需要。Python 和后端 JDBC 都内置 SQLite。
 
 ### 启动卡在 Steam 头像更新
 
@@ -231,7 +233,7 @@ UPDATE_STEAM_AVATARS_ON_START=false
 
 ### 为什么没有显示玩家或比赛？
 
-MySQL 中还没有已解析 Demo。打开“解析 Demo”页面上传 `.dem` 文件，解析成功后刷新
+SQLite 中还没有已解析 Demo。打开“解析 Demo”页面上传 `.dem` 文件，解析成功后刷新
 比赛或玩家页面。
 
 ## 数据与隐私
@@ -241,7 +243,7 @@ MySQL 中还没有已解析 Demo。打开“解析 Demo”页面上传 `.dem` �
 - `.env` 和密码；
 - Demo 文件与上传临时文件；
 - Steam 头像缓存；
-- MySQL 数据库文件或导出；
+- SQLite 数据库文件或导出；
 - 日志、运行时快照和本地缓存；
 - `.venv312`、`node_modules`、`target`、`dist` 等依赖与构建产物。
 

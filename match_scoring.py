@@ -34,9 +34,9 @@ def repair_match_scores(connection) -> int:
         matches = cursor.fetchall()
         for match_id, old_t, old_ct in matches:
             cursor.execute(
-                "SELECT JSON_UNQUOTE(JSON_EXTRACT(data_json,'$.winner')) winner "
-                "FROM events WHERE match_id=%s AND event_name='round_end' "
-                "AND JSON_UNQUOTE(JSON_EXTRACT(data_json,'$.winner')) IN ('T','CT') "
+                "SELECT JSON_EXTRACT(data_json,'$.winner') winner "
+                "FROM events WHERE match_id=? AND event_name='round_end' "
+                "AND JSON_EXTRACT(data_json,'$.winner') IN ('T','CT') "
                 "ORDER BY tick,id",
                 (match_id,),
             )
@@ -46,7 +46,7 @@ def repair_match_scores(connection) -> int:
             scores = score_round_winners(winners)
             if old_t != scores[2] or old_ct != scores[3]:
                 cursor.execute(
-                    "UPDATE matches SET final_score_t=%s,final_score_ct=%s WHERE id=%s",
+                    "UPDATE matches SET final_score_t=?,final_score_ct=? WHERE id=?",
                     (scores[2], scores[3], match_id),
                 )
                 repaired += 1

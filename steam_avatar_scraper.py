@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-AVATAR_DIR = ROOT / "avatars"
+AVATAR_DIR = Path(os.getenv("CS2_DATA_ROOT", str(ROOT))) / "avatars"
 STEAM_ID = re.compile(r"^\d{17}$")
 HEADERS = {"User-Agent": "Mozilla/5.0 (CS2 Demo Stats Avatar Cache/1.0)"}
 REQUEST_TIMEOUT = max(1.0, float(os.getenv("STEAM_AVATAR_TIMEOUT_SECONDS", "5")))
@@ -63,14 +63,8 @@ if __name__ == "__main__":
     ids = sys.argv[1:]
     if not ids:
         try:
-            import pymysql
-            connection = pymysql.connect(
-                host=os.getenv("MYSQL_HOST", "127.0.0.1"),
-                port=int(os.getenv("MYSQL_PORT", "3306")),
-                user=os.getenv("MYSQL_USER", "csdemo"),
-                password=os.getenv("MYSQL_PASSWORD", ""),
-                database=os.getenv("MYSQL_DATABASE", "csdemo"),
-            )
+            from db_schema import open_application_database
+            connection = open_application_database()
             with connection.cursor() as cursor:
                 cursor.execute("SELECT DISTINCT steamid FROM match_players")
                 ids = [row[0] for row in cursor.fetchall()]

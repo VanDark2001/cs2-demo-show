@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VanDark2001 — CS2 Demo Show 作品集</title>
+<style>
+/* ─── Reset & Base ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0c;--surface:#111115;--border:#1e1e24;--text:#d4d4d8;
+  --muted:#71717a;--accent:#facc15;--accent2:#22d3ee;--accent3:#34d399;
+  --tag-bg:rgba(250,204,21,.1);--tag-border:rgba(250,204,21,.25);
+  --ai-color:#a78bfa;--ai-bg:rgba(167,139,250,.08);--ai-border:rgba(167,139,250,.2);
+  --human-color:#fdba74;--human-bg:rgba(253,186,116,.08);--human-border:rgba(253,186,116,.2);
+  --mono:'SF Mono','Cascadia Code','Fira Code',monospace;
+  --sans:-apple-system,'Segoe UI',Roboto,'Noto Sans SC',sans-serif;
+  --max-w:1120px;
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ─── Layout ─── */
+.container{max-width:var(--max-w);margin:0 auto;padding:0 2rem}
+
+/* ─── Hero ─── */
+.hero{padding:6rem 0 4rem;border-bottom:1px solid var(--border)}
+.hero .eyebrow{font-family:var(--mono);font-size:.75rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:1rem}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.15;margin-bottom:1rem;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .lead{font-size:1.15rem;color:var(--muted);max-width:680px;margin-bottom:2rem}
+.hero-meta{display:flex;flex-wrap:wrap;gap:2rem;font-size:.85rem}
+.hero-meta span{color:var(--muted)}
+.hero-meta strong{color:var(--text);font-weight:500}
+.badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.badge{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .75rem;border-radius:999px;font-size:.78rem;font-weight:500;border:1px solid var(--border);background:var(--surface)}
+.badge.java{border-color:rgba(237,139,0,.3);color:#ed8b00;background:rgba(237,139,0,.07)}
+.badge.vue{border-color:rgba(66,184,131,.3);color:#42b883;background:rgba(66,184,131,.07)}
+.badge.python{border-color:rgba(55,118,171,.3);color:#3776ab;background:rgba(55,118,171,.07)}
+.badge.sqlite{border-color:rgba(0,59,87,.3);color:#87CEEB;background:rgba(0,59,87,.07)}
+
+/* ─── Section ─── */
+.section{padding:4rem 0}
+.section-label{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem}
+.section-title{font-size:1.6rem;font-weight:600;margin-bottom:1.5rem;line-height:1.3}
+.section-desc{color:var(--muted);max-width:720px;margin-bottom:2.5rem;font-size:1.02rem}
+
+/* ─── Architecture Diagram ─── */
+.arch-diagram{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2.5rem;overflow-x:auto}
+.arch-flow{display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;font-family:var(--mono);font-size:.82rem}
+.arch-node{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem 1.1rem;text-align:center;min-width:120px}
+.arch-node.highlight{border-color:var(--accent);color:var(--accent)}
+.arch-arrow{color:var(--muted);padding:0 .75rem;font-size:1.2rem}
+.arch-note{text-align:center;margin-top:1.5rem;font-size:.82rem;color:var(--muted);font-family:var(--mono)}
+
+/* ─── Layer Cards ─── */
+.layer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem}
+.layer-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.5rem;transition:border-color .2s}
+.layer-card:hover{border-color:var(--accent)}
+.layer-card .card-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.85rem}
+.layer-card .card-icon{font-family:var(--mono);font-size:.85rem;color:var(--accent);background:var(--tag-bg);border:1px solid var(--tag-border);border-radius:6px;padding:.2rem .5rem}
+.layer-card h3{font-size:1rem;font-weight:600}
+.layer-card p{font-size:.9rem;color:var(--muted);margin-bottom:.75rem}
+.layer-card ul{list-style:none;font-size:.85rem;color:var(--muted)}
+.layer-card li{padding:.15rem 0;padding-left:1rem;position:relative}
+.layer-card li::before{content:'→';position:absolute;left:0;color:var(--accent);font-size:.75rem}
+
+/* ─── AI / Human Split ─── */
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.split-panel{border-radius:12px;padding:2rem;border:1px solid}
+.split-panel.ai{background:var(--ai-bg);border-color:var(--ai-border)}
+.split-panel.human{background:var(--human-bg);border-color:var(--human-border)}
+.panel-label{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.5rem;font-weight:600}
+.panel-label.ai{color:var(--ai-color)}
+.panel-label.human{color:var(--human-color)}
+.split-panel h3{font-size:1.05rem;font-weight:600;margin-bottom:1rem}
+.split-panel ul{list-style:none;font-size:.9rem}
+.split-panel li{padding:.3rem 0;padding-left:1.2rem;position:relative;color:var(--muted);line-height:1.5}
+.split-panel li::before{position:absolute;left:0;font-weight:700}
+.split-panel.ai li::before{content:'✦';color:var(--ai-color)}
+.split-panel.human li::before{content:'◆';color:var(--human-color)}
+
+/* ─── Timeline ─── */
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--border)}
+.timeline-item{position:relative;margin-bottom:2rem;padding-left:1rem}
+.timeline-item::before{content:'';position:absolute;left:-1.7rem;top:.45rem;width:8px;height:8px;border-radius:50%;border:2px solid var(--accent);background:var(--bg)}
+.timeline-item .tl-date{font-family:var(--mono);font-size:.75rem;color:var(--accent);margin-bottom:.25rem}
+.timeline-item h4{font-size:1rem;font-weight:600;margin-bottom:.2rem}
+.timeline-item p{font-size:.9rem;color:var(--muted)}
+
+/* ─── Stats Row ─── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:2rem 0}
+.stat-card{text-align:center;padding:1.5rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.stat-card .stat-num{font-size:2rem;font-weight:700;color:var(--accent);font-family:var(--mono)}
+.stat-card .stat-label{font-size:.8rem;color:var(--muted);margin-top:.25rem}
+
+/* ─── Data Model ─── */
+.data-table{width:100%;border-collapse:collapse;font-size:.85rem;font-family:var(--mono)}
+.data-table th{text-align:left;padding:.6rem .8rem;border-bottom:2px solid var(--border);color:var(--accent);font-weight:500;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+.data-table td{padding:.5rem .8rem;border-bottom:1px solid var(--border);color:var(--muted)}
+.data-table tr:hover td{background:var(--surface)}
+
+/* ─── Footer ─── */
+.footer{padding:3rem 0;border-top:1px solid var(--border);text-align:center;font-size:.82rem;color:var(--muted)}
+.footer a{color:var(--accent)}
+
+/* ─── Responsive ─── */
+@media(max-width:768px){
+  .split-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:3.5rem 0 2.5rem}
+  .arch-flow{flex-direction:column;gap:.5rem}
+  .arch-arrow{transform:rotate(90deg);padding:.3rem 0}
+}
+</style>
+</head>
+<body>
+
+<!-- ════ HERO ════ -->
+<header class="hero">
+<div class="container">
+  <div class="eyebrow">PORTFOLIO / VANDARK2001</div>
+  <h1>把一场 <em>.dem</em>，变成<br>可读的比赛档案。</h1>
+  <p class="lead">CS2 Demo Show 是一个本地优先的 Counter-Strike 2 比赛分析系统。我用 Python + Spring Boot + Vue 3 搭建了一条完整的数据管线：从原始 Demo 解析到 SQLite，再到 REST API，最后由前端 ECharts 可视化呈现。</p>
+  <div class="hero-meta">
+    <span>角色：<strong>独立开发者（AI 结对编程）</strong></span>
+    <span>状态：<strong>生产可用</strong></span>
+    <span>仓库：<strong><a href="https://github.com/VanDark2001/cs2-demo-show" target="_blank">github.com/VanDark2001/cs2-demo-show</a></strong></span>
+  </div>
+  <div class="badges">
+    <span class="badge java">Java 17 · Spring Boot 3.3</span>
+    <span class="badge vue">Vue 3 · Vite · ECharts</span>
+    <span class="badge python">Python 3.12 · demandle</span>
+    <span class="badge sqlite">SQLite (local-first)</span>
+  </div>
+</div>
+</header>
+
+<!-- ════ STATS ════ -->
+<section class="section">
+<div class="container">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num">7</div><div class="stat-label">核心页面</div></div>
+    <div class="stat-card"><div class="stat-num">12+</div><div class="stat-label">REST API 接口</div></div>
+    <div class="stat-card"><div class="stat-num">15</div><div class="stat-label">数据表结构</div></div>
+    <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">统计模块</div></div>
+  </div>
+</div>
+</section>
+
+<!-- ════ ARCHITECTURE ════ -->
+<section class="section" id="architecture">
+<div class="container">
+  <div class="section-label">Architecture</div>
+  <h2 class="section-title">数据流与系统架构</h2>
+  <p class="section-desc">整体遵循 "文件 → 解析 → 数据库 → API → 前端" 四段式管线。SQLite 作为唯一可信源，前后端完全解耦。</p>
+
+  <div class="arch-diagram">
+    <div class="arch-flow">
+      <div class="arch-node highlight">CS2 .dem 文件</div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-node">Python Parser<br><small style="color:var(--muted)">demoparser2_mysql.py</small></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-node highlight">(SQLite)<br><small style="color:var(--muted)">csdemo.sqlite3</small></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-node">Spring Boot API<br><small style="color:var(--muted)">MVC + JDBCTemplate</small></div>
+      <span class="arch-arrow">→</span>
+      <div class="arch-node highlight">Vue 3 + ECharts<br><small style="color:var(--muted)">响应式 SPA</small></div>
+    </div>
+    <div class="arch-note">
+      Steam 头像缓存 │ GitHub Actions CI │ 一键启动脚本
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ════ LAYERS ════ -->
+<section class="section">
+<div class="container">
+  <div class="section-label">Tech Stack</div>
+  <h2 class="section-title">分层设计</h2>
+  <p class="section-desc">后端保持清晰的 Controller → Service → Repository 边界，SQL 和统计逻辑不放在 Controller 层。</p>
+
+  <div class="layer-grid">
+    <div class="layer-card">
+      <div class="card-header"><span class="card-icon">P1</span><h3>Python 解析层</h3></div>
+      <p>将 CS2 游戏 Demo 二进制流转译为结构化事件。</p>
+      <ul>
+        <li>Demo 帧解析：玩家位置、击杀、经济、回合状态</li>
+        <li>指纹去重：SHA256 防止重复解析</li>
+        <li>任务队列：并发上传 + 进度追踪</li>
+        <li>Steam 头像异步缓存</li>
+      </ul>
+    </div>
+    <div class="layer-card">
+      <div class="card-header"><span class="card-icon">S1</span><h3>SQLite 存储层</h3></div>
+      <p>所有正式统计的唯一真实来源（Source of Truth）。</p>
+      <ul>
+        <li>match_players.team_number 分组队伍</li>
+        <li>official_start_tick 界定正式回合</li>
+                <li>ADR 伤害上限、爆头判定、残局识别</li>
+        <li>首启自动建库建表，零外部依赖</li>
+      </ul>
+    </div>
+    <div class="layer-card">
+      <div class="card-header"><span class="card-icon">SB</span><h3>Spring Boot 后端</h3></div>
+      <p>MVC 分层 REST API，连接前端查询需求。</p>
+      <ul>
+        <li>Controller → Service → Repository 三层</li>
+        <li>JdbcTemplate 直连 SQLite（无 ORM 开销）</li>
+        <li>Actuator 健康检查 + Nacos 注册</li>
+        <li>CORS 跨域支持前端开发服务器</li>
+      </ul>
+    </div>
+    <div class="layer-card">
+      <div class="card-header"><span class="card-icon">FE</span><h3>Vue 3 前端</h3></div>
+      <p>SPA 单页应用，ECharts 渲染图表，响应式布局。</p>
+      <ul>
+        <li>Vite 构建 + Router 七条路由</li>
+        <li>ECharts 柱状图、折线图、雷达图</li>
+        <li>自定义 CSS 变量体系 + 暗色主题</li>
+        <li>桌面端并排 / 移动端单列自适应</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ════ AI ASSISTANCE ════ -->
+<section class="section" id="ai-assist">
+<div class="container">
+  <div class="section-label">AI-Assisted Development</div>
+  <h2 class="section-title">AI 辅助开发详情</h2>
+  <p class="section-desc">我使用 Qoder（基于 Codex 的大模型 IDE）作为结对编程伙伴，覆盖了从架构设计到具体实现的大部分编码工作。</p>
+
+  <div class="split-grid">
+    <div class="split-panel ai">
+      <div class="panel-label ai">✦ AI 负责的部分</div>
+      <h3>生成、重构与调试</h3>
+      <ul>
+        <li>Spring Boot Controller / Service / Repository 全部分层代码骨架生成</li>
+        <li>复杂 SQL 查询编写（ADR 计算、残局 1vX 识别、Rating/WE 近似指标）</li>
+        <li>Vue 3 组件代码（MatchesPage、PlayersPage、PlayerDetailPage 等全部页面）</li>
+        <li>ECharts 图表配置项与数据映射</li>
+        <li>Python 解析器中的正则匹配和数据提取逻辑</li>
+        <li>SQLite DDL 语句（sqlite_schema.sql 表结构设计）</li>
+        <li>CI/CD Pipeline（GitHub Actions build.yml）</li>
+        <li>单元测试编写（ReplayPhaseTest、FlashBlindCountTest 等）</li>
+        <li>多轮 bug 修复： overtime 换边、比分修复、ADR 上限限制</li>
+        <li>样式调试：暗色主题、CSS 变量体系、响应式断点</li>
+        <li>API 文档化和 README 编写</li>
+      </ul>
+    </div>
+    <div class="split-panel human">
+      <div class="panel-label human">◆ 我负责的部分</div>
+      <h3>决策、设计与验证</h3>
+      <ul>
+        <li>需求定义：决定"本地优先、私有部署、面向复盘"的产品方向</li>
+        <li>技术选型：Spring Boot + Vue 3 + SQLite 的技术栈决策</li>
+        <li>统计规则设计：ADR 口径、阵营归属、残局/高光定义</li>
+        <li>领域知识：CS2 游戏规则理解（MR3 加时、经济系统、武器别名）</li>
+        <li>Prompt 工程：编写精确指令、handoff 文档、上下文管理</li>
+        <li>代码审查：审核 AI 生成的逻辑正确性，特别是统计精度</li>
+        <li>数据验证：用实际 Demo 验证统计结果是否符合游戏内面板</li>
+        <li>UI 审美决策：暗色主题色板、字体间距、动效节奏</li>
+        <li>问题排查：定位 demandle 版本兼容、JDBC SQLite 驱动冲突</li>
+        <li>部署运维：一键启动脚本、环境变量管理、头像缓存策略</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ════ DATA MODEL ════ -->
+<section class="section">
+<div class="container">
+  <div class="section-label">Data Model</div>
+  <h2 class="section-title">核心数据表结构</h2>
+  <p class="section-desc">SQLite 表按赛事 → 玩家 → 事件 → 统计四层组织，覆盖完整的复盘链路。</p>
+
+  <table class="data-table">
+    <thead><tr><th>表名</th><th>职责</th><th>关键行</th></tr></thead>
+    <tbody>
+      <tr><td>matches</td><td>比赛元数据</td><td>match_id, map_name, start_time, total_rounds</td></tr>
+      <tr><td>match_players</td><td>参赛玩家+阵营</td><td>steamid, match_id, team_number, player_name</td></tr>
+      <tr><td>match_events</td><td>击杀/助攻/装备事件</td><td>tick, attacker, victim, weapon, headshot</td></tr>
+      <tr><td>round_states</td><td>每回合胜方与时间</td><td>match_id, round_num, winner_side, duration</td></tr>
+      <tr><td>player_stats</td><td>聚合统计数据</td><td>steamid, matches, kills, assists, adr, rating</td></tr>
+      <tr><td>highlight_rounds</td><td>单回合 3+ 杀高光</td><td>match_id, round_num, player, kill_count</td></tr>
+      <tr><td>clutch_rounds</td><td>1vX 残局记录</td><td>match_id, round_num, player, clutch_vs</td></tr>
+      <tr><td>weapon_stats</td><td>武器击杀统计</td><td>weapon_normalized, kills, headshot_rate</td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<!-- ════ KEY CHALLENGES ════ -->
+<section class="section">
+<div class="container">
+  <div class="section-label">Challenges</div>
+  <h2 class="section-title">关键技术挑战与解决</h2>
+  <p class="section-desc">以下是开发过程中遇到的核心难点及解决方案。</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="tl-date">2026.09 — 解析层</div>
+      <h4>Demo 二进制格式适配</h4>
+      <p>CS2 Demo 协议频繁更新，通过 demandle 库抽象后仍需处理 tick 偏移、entity 快照不一致等问题。最终用官方 match_events 表做数据清洗。</p>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026.09 — 统计层</div>
+      <h4>ADR 伤害上限与 MR3 换边</h4>
+      <p>同一回合同一受害者 ADR 最多贡献 100；常规赛不换边但 MR3 加时每 3 回合换边。需要精确计算 official_start_tick 和 side_swap 事件。</p>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026.10 — 前端</div>
+      <h4>响应式仪表盘布局</h4>
+      <p>PlayerDetailPage 在桌面端双列并排显示 CT/T 胜率与残局卡片，窄屏自动切为单列。使用 CSS Grid + clamp() 实现零 JS 响应式。</p>
+    </div>
+    <div class="timeline-item">
+      <div class="tl-date">2026.10 — 工程化</div>
+      <h4>一键启动与零配置</h4>
+      <p>Windows 批处理脚本串联 Python venv 创建、SQLite 初始化、前端 npm ci、后端 mvn package，首次运行即可完成全部环境准备。</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ════ PAGES ════ -->
+<section class="section">
+<div class="container">
+  <div class="section-label">Pages</div>
+  <h2 class="section-title">页面清单</h2>
+  <div class="layer-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+    <div class="layer-card"><h3>/matches</h3><p>比赛列表、比分、阵容、回合线</p></div>
+    <div class="layer-card"><h3>/players</h3><p>跨场聚合玩家排名</p></div>
+    <div class="layer-card"><h3>/players/:steamid</h3><p>个人主页仪表盘（CT/T、残局）</p></div>
+    <div class="layer-card"><h3>/weapons</h3><p>武器击杀与爆头率排行</p></div>
+    <div class="layer-card"><h3>/maps</h3><p>地图出场率与 CT/T 胜率</p></div>
+    <div class="layer-card"><h3>/stats</h3><p>全局概览仪表盘</p></div>
+    <div class="layer-card"><h3>/parser</h3><p>拖拽上传 + 任务队列</p></div>
+  </div>
+</div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer class="footer">
+<div class="container">
+  <p>本项目与 Valve、Steam、Counter-Strike 无官方关联。</p>
+  <p style="margin-top:.5rem">构建于 <strong>VanDark2001</strong> · <a href="https://github.com/VanDark2001/cs2-demo-show" target="_blank">GitHub</a> · 2026</p>
+</div>
+</footer>
+
+</body>
+</html>

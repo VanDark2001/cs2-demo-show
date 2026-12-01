@@ -5,17 +5,15 @@ title CS2 Demo Show
 set "ROOT=%~dp0"
 set "SERVER=%ROOT%server"
 set "WEB=%ROOT%web"
-if not defined MYSQL_HOST set "MYSQL_HOST=127.0.0.1"
-if not defined MYSQL_DATABASE set "MYSQL_DATABASE=csdemo"
-if not defined MYSQL_USER set "MYSQL_USER=csdemo"
-if not defined MYSQL_PASSWORD set "MYSQL_PASSWORD="
-if not defined MYSQL_ADMIN_USER set "MYSQL_ADMIN_USER=root"
-if not defined BACKEND_PORT set "BACKEND_PORT=8090"
+if not defined BACKEND_PORT set "BACKEND_PORT=8091"
 if not defined UPDATE_STEAM_AVATARS_ON_START set "UPDATE_STEAM_AVATARS_ON_START=true"
 
 if exist "%ROOT%.env" (
   for /f "usebackq tokens=1,* delims==" %%A in ("%ROOT%.env") do set "%%A=%%B"
 )
+
+if not defined CS2_DATABASE set "CS2_DATABASE=%ROOT%data\csdemo.sqlite3"
+set "CSDEMO_DEV_BACKEND=http://localhost:%BACKEND_PORT%"
 
 echo ========================================
 echo        CS2 Demo Show starting...
@@ -33,11 +31,35 @@ if not exist "%WEB%\package.json" (
 )
 
 echo Checking backend port %BACKEND_PORT% ...
-for /f "tokens=5" %%P in ('netstat -ano ^| findstr /R /C:":%BACKEND_PORT% .*LISTENING"') do (
-  if not "%%P"=="0" (
-    echo Port %BACKEND_PORT% is occupied by PID %%P. Stopping it...
-    taskkill /PID %%P /F >nul 2>nul
+rem Keep checking briefly because an old Maven process may bind the port late.
+for /l %%N in (1,1,15) do (
+  for /f "usebackq tokens=*" %%P in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=Get-NetTCPConnection -LocalPort %BACKEND_PORT% -State Listen -ErrorAction SilentlyContinue; foreach($x in $c){$x.OwningProcess}"`) do (
+    if not "%%P"=="0" (
+      echo Port %BACKEND_PORT% is occupied by PID %%P. Stopping it...
+      taskkill /PID %%P /T /F >nul 2>nul
+    )
   )
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=Get-NetTCPConnection -LocalPort %BACKEND_PORT% -State Listen -ErrorAction SilentlyContinue; if(-not $c){exit 0}else{exit 1}"
+  if not errorlevel 1 goto :port_free
+  timeout /t 1 /nobreak >nul
+)
+echo [ERROR] Port %BACKEND_PORT% is still occupied. Close the process using it and retry.
+pause
+exit /b 1
+:port_free
+
+set "PORT_FREE="
+for /l %%N in (1,1,10) do (
+  if not defined PORT_FREE (
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=Get-NetTCPConnection -LocalPort %BACKEND_PORT% -State Listen -ErrorAction SilentlyContinue; if(-not $c){exit 0}else{exit 1}"
+    if not errorlevel 1 set "PORT_FREE=1"
+    if not defined PORT_FREE timeout /t 1 /nobreak >nul
+  )
+)
+if not defined PORT_FREE (
+  echo [ERROR] Port %BACKEND_PORT% is still occupied. Close the process using it and retry.
+  pause
+  exit /b 1
 )
 
 where java >nul 2>nul
@@ -84,13 +106,24 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo Initializing MySQL database and tables...
+echo Initializing SQLite database and tables...
 "%ROOT%.venv312\Scripts\python.exe" "%ROOT%init_mysql.py"
 if errorlevel 1 (
-  echo [ERROR] MySQL initialization failed. Check MYSQL settings in .env and make sure MySQL is running.
+  echo [ERROR] SQLite initialization failed. Check the SQLite file path and directory write permissions.
   pause
   exit /b 1
 )
+
+echo Building Go Demo parser...
+pushd "%ROOT%tools\replay_positions"
+go build -o replay_positions.exe .
+if errorlevel 1 (
+  popd
+  echo [ERROR] Go parser build failed. Install Go 1.24 or newer.
+  pause
+  exit /b 1
+)
+popd
 
 echo Syncing frontend dependencies...
 pushd "%WEB%"
@@ -125,11 +158,11 @@ if errorlevel 1 (
 )
 popd
 
-echo Starting Spring Boot backend on http://localhost:8090 ...
-start "CS2 Demo Show - Backend" cmd /k "cd /d ""%SERVER%"" && mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=%BACKEND_PORT%"
+echo Starting Spring Boot backend on http://localhost:%BACKEND_PORT% ...
+start "CS2 Demo Show - Backend" /D "%SERVER%" cmd /k mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=%BACKEND_PORT%
 
 echo Starting Vue frontend on http://localhost:5173 ...
-start "CS2 Demo Show - Frontend" cmd /k "cd /d ""%WEB%"" && npm run dev"
+start "CS2 Demo Show - Frontend" /D "%WEB%" cmd /k npm run dev
 
 if /I "%UPDATE_STEAM_AVATARS_ON_START%"=="true" (
   echo Updating Steam avatar cache in background...
@@ -144,6 +177,10 @@ start "" "http://localhost:5173"
 echo.
 echo Services started. Close the two terminal windows to stop them.
 echo Frontend: http://localhost:5173
-echo Backend:  http://localhost:8090
+echo Backend:  http://localhost:%BACKEND_PORT%
 echo.
 pause
+
+
+
+

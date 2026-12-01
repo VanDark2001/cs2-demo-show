@@ -112,7 +112,7 @@ watch(steamid, loadProfile)
 
 <template>
   <main class="portal-page player-detail-page">
-    <div v-if="loading" class="state">正在读取 MySQL 数据…</div>
+    <div v-if="loading" class="state">正在读取比赛数据…</div>
     <div v-else-if="error" class="state error">{{ error }}</div>
     <div v-else-if="!player" class="state error">找不到 SteamID 为 {{ steamid }} 的玩家。</div>
     <template v-else>
@@ -139,7 +139,7 @@ watch(steamid, loadProfile)
 
       <section class="player-tactical-grid">
         <article class="card tactical-card side-card">
-          <div class="card-head"><div><small>SIDE PERFORMANCE</small><h2>阵营表现</h2></div><span>按玩家所在阵营统计</span></div>
+          <div class="card-head"><div><small>SIDE PERFORMANCE</small><h2>阵营表现</h2></div><span></span></div>
           <div v-if="profileLoading" class="panel-empty">正在统计正式回合…</div>
           <div v-else class="side-performance">
             <div class="round-rate" :style="{ '--rate': `${profileStats.roundWinRate * 3.6}deg` }"><div><strong>{{ profileStats.roundWinRate }}%</strong><small>总回合胜率</small></div></div>

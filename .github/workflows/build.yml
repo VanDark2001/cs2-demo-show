@@ -9,6 +9,20 @@ permissions:
   contents: read
 
 jobs:
+  parser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/replay_positions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/replay_positions/go.mod
+          cache-dependency-path: tools/replay_positions/go.sum
+      - run: go test ./...
+      - run: go build -o replay_positions .
+
   python:
     runs-on: ubuntu-latest
     steps:

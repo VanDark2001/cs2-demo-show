@@ -18,3 +18,4 @@ export const tooltipStyle = {
   borderColor: '#354044',
   textStyle: { color: '#e5e9ea' }
 }
+

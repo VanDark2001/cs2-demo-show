@@ -1,0 +1,1 @@
+继续 C:/Users/10903/Desktop/release 的 CS2 Demo Show 项目。先读取 AGENTS.md、docs/NEW_CHAT_HANDOFF_2026-10-13.md，页面工作再读取 docs/design/ 及对应模板。最新前后端已同步到 dist/CS2 Demo Show 和 dist/CS2 Demo Show - No Recording Tools。用户明确不再同步 F 盘。保留已有数据库、Demo、视频、runtime 和无关修改。最新标题编辑无保存/取消按钮，Enter/点击外部保存、Esc 撤销。构建和复制哈希通过不等于 UI 实测；待验收项和统计限制见最新交接。不要因读取交接启动服务、解析或清理数据。
