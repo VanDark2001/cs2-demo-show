@@ -13,7 +13,6 @@ function toggleTheme() {
 }
 onMounted(() => { Promise.resolve(window.csdemoDesktop?.setTheme?.(theme.value)).catch(() => {}) })
 const navigation = [
-  { to: '/portfolio', icon: 'stats', label: '项目说明', names: ['portfolio'] },
   { to: '/matches', icon: 'matches', label: '比赛', names: ['matches'] },
   { to: '/replay', icon: 'replay', label: '2D 回放', names: ['replay'] },
   { to: '/players', icon: 'players', label: '玩家', names: ['players', 'player-detail'] },
